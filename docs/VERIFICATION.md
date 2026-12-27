@@ -1,33 +1,23 @@
 # Verification record
 
-Verified locally on 18 November 2026 with Node.js 22.23.0. The project is a local educational application; no production deployment or real property verification is claimed.
+EstateHub is a local educational application. Property records and photographs are fictional and illustrative; no production deployment or ownership verification is claimed.
 
-## Automated checks
+## Current checkout
 
-- ESLint checks the client, server and tests.
-- Vitest: **15 tests across two files**. Tests use isolated SQLite databases; the persistence test closes and reopens a disposable file-backed database.
-- TypeScript checks the client, server and tests; Vite generates the compiled frontend.
-- Prettier checks source and documentation formatting, preserving the pre-existing `AGENTS.md`.
+- `npm run build` passed on 4 December 2026 with Node.js 20.20.0. TypeScript checked the client and server, and Vite generated the production frontend.
+- `npm run lint` passed for the client and server.
+- The development server started on port 5180 and initializes 30 fictional listings across 29 Bengaluru neighbourhoods in SQLite.
+- Manual API requests returned separate results for `transaction=buy` (18 listings) and `transaction=rent` (12 listings). Existing untouched demo rental prices are corrected once during startup; customized prices are preserved.
+- Automated API tests cover purchase and rental ceilings on a fresh catalogue and check that re-seeding preserves existing prices. Authentication, authorization, CRUD, persistence and moderation workflows need regression coverage.
+- Browser walkthroughs, mobile layout, production serving and dependency audits have not been rechecked after restoring the API and server.
 
-Tests cover catalogue size/diversity; combined search/filter/sort; malformed inputs and literal search wildcards; registration and password hashing; hashed cookie sessions, expiry, tampering and logout; admin self-registration rejection; cross-origin and content-type rejection; account-specific favourites; inquiry visibility/replies; unavailable properties; provider CRUD, ownership, and input validation; admin visibility/assignment; deletion confirmation and cascades; non-destructive seeding and disk persistence.
+The build reports React Router `use client` module directive warnings. The project uses browser-rendered routes and does not use React Server Components.
 
-## Browser and data flow
+## Local checks
 
-Chromium checks exercised the real interface and API, backed by the local SQLite file:
+```sh
+npm run check
+npm run format:check
+```
 
-- Seeker demo sign-in, saved property, comparison selection, and inquiry submission.
-- Inquiry remained visible after full navigation/reload; provider could read and reply.
-- Provider created a listing with the form; the listing remained present after reload.
-- Administrator searched the temporary listing, deactivated it, restored it, and deleted it after typing its exact title. Public detail access returned 404 while hidden. The temporary listing was removed afterward.
-- Two-property comparison rendered both listings and their attribute rows.
-- Desktop and mobile screenshots captured under `output/playwright/` (local verification output, excluded from version control).
-- Mobile discovery at 390px: document width 390px and no broken property images. Hero typography adjusted after visual inspection.
-- The compiled application is served by `npm start`, including direct React Router URL navigation.
-
-## Dependency audit
-
-`npm audit --omit=dev --audit-level=high` reports **zero vulnerabilities**. Directly affected runtime dependencies were updated and the checks rerun.
-
-The complete audit still reports **11 high findings in the development dependency tree**, all associated with the `picomatch` advisory `GHSA-fc5q-39xc-vjpf` and dependent tools. The audit currently marks all picomatch versions as affected. Updating Vite/Vitest/tsx removed the other reported findings; forcing the remaining suggested downgrades would replace working toolchains and is not applied. These findings are not included in the runtime-only audit result. Recheck the full audit when patched development dependencies become available.
-
-The build prints React Router’s module-level `use client` bundling warnings. This is a browser-rendered application and does not use React Server Components; its compiled routes are checked in Chromium.
+Run the application with `npm run dev`. The server seeds the local database on first launch. Demo accounts use `EstateHub123!` with `seeker@estatehub.local`, `provider@estatehub.local` or `admin@estatehub.local`.

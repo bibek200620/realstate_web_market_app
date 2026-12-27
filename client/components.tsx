@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   House,
   ArrowUpRight,
@@ -39,18 +39,42 @@ export function Header() {
   const { user, openAuth, logout, favourites, compare } = useStore();
   const [menu, setMenu] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const transaction = new URLSearchParams(location.search).get('transaction');
+  useEffect(() => {
+    if (location.pathname !== '/' || !transaction) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('properties')?.scrollIntoView({ behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname, transaction]);
   return (
     <header className="site-header">
       <div className="header-inner">
         <Logo />
         <nav className={menu ? 'main-nav mobile-open' : 'main-nav'} aria-label="Main navigation">
-          <NavLink to="/" end onClick={() => setMenu(false)}>
+          <Link
+            className={location.pathname === '/' && !transaction ? 'active' : ''}
+            aria-current={location.pathname === '/' && !transaction ? 'page' : undefined}
+            to="/"
+            onClick={() => setMenu(false)}
+          >
             Discover
-          </NavLink>
-          <Link to="/?transaction=buy" onClick={() => setMenu(false)}>
+          </Link>
+          <Link
+            className={location.pathname === '/' && transaction === 'buy' ? 'active' : ''}
+            aria-current={location.pathname === '/' && transaction === 'buy' ? 'page' : undefined}
+            to="/?transaction=buy"
+            onClick={() => setMenu(false)}
+          >
             Buy a home
           </Link>
-          <Link to="/?transaction=rent" onClick={() => setMenu(false)}>
+          <Link
+            className={location.pathname === '/' && transaction === 'rent' ? 'active' : ''}
+            aria-current={location.pathname === '/' && transaction === 'rent' ? 'page' : undefined}
+            to="/?transaction=rent"
+            onClick={() => setMenu(false)}
+          >
             Rent a home
           </Link>
           <NavLink to="/saved" onClick={() => setMenu(false)}>

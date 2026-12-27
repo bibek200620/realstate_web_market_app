@@ -27,6 +27,18 @@ import { money, propertyTypes, type Catalog } from './types';
 import { useStore } from './store';
 
 const categoryIcons = [Building2, House, Trees, BriefcaseBusiness];
+const purchaseBudgets = [
+  200_000, 300_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 7_500_000, 10_000_000, 15_000_000,
+  20_000_000, 30_000_000,
+];
+const monthlyBudgets = [15_000, 20_000, 25_000, 30_000, 40_000, 50_000, 60_000, 80_000, 100_000];
+
+function budgetOptions(transaction: string) {
+  if (transaction === 'rent') return monthlyBudgets;
+  if (transaction === 'buy') return purchaseBudgets;
+  return [...monthlyBudgets, ...purchaseBudgets];
+}
+
 export default function Discover() {
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState<Catalog | null>(null);
@@ -40,13 +52,18 @@ export default function Discover() {
   }, []);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState(false);
+  const [filterTransaction, setFilterTransaction] = useState<string | null>(null);
   const [list, setList] = useState(false);
-  const [tab, setTab] = useState(params.get('transaction') || 'buy');
+  const transaction = params.get('transaction') || 'buy';
+  const [tab, setTab] = useState(transaction);
+  const budgets = budgetOptions(tab);
+  const maxPrice = tab === transaction ? Number(params.get('maxPrice')) : 0;
+  const customBudget =
+    Number.isSafeInteger(maxPrice) && maxPrice > 0 && !budgets.includes(maxPrice);
   const query = params.toString();
   useEffect(() => {
-    setTab(params.get('transaction') || 'buy');
-  }, [params]);
+    setTab(transaction);
+  }, [transaction, query]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -167,15 +184,13 @@ export default function Discover() {
               </span>
               <div className="select-wrap">
                 <select
+                  key={tab}
                   name="maxPrice"
                   aria-label="Maximum budget"
-                  defaultValue={params.get('maxPrice') || ''}
+                  defaultValue={maxPrice || ''}
                 >
                   <option value="">Any budget</option>
-                  {(tab === 'buy'
-                    ? [10000000, 15000000, 20000000, 30000000]
-                    : [40000, 60000, 80000, 100000]
-                  ).map((v) => (
+                  {(customBudget ? [maxPrice, ...budgets] : budgets).map((v) => (
                     <option key={v} value={v}>
                       Up to {money(v)}
                       {tab === 'rent' ? '/mo' : ''}
@@ -221,7 +236,10 @@ export default function Discover() {
             </h2>
             <p>City energy or a quieter corner. There’s something here for you.</p>
           </div>
-          <button className="button outline filter-button" onClick={() => setFilters(true)}>
+          <button
+            className="button outline filter-button"
+            onClick={() => setFilterTransaction(params.get('transaction') || '')}
+          >
             <SlidersHorizontal size={17} />
             All filters{active.length > 0 && <span>{active.length}</span>}
           </button>
@@ -468,8 +486,8 @@ export default function Discover() {
           <ArrowUpRight size={18} />
         </Link>
       </section>
-      {filters && (
-        <Modal title="A place that fits your life." close={() => setFilters(false)}>
+      {filterTransaction !== null && (
+        <Modal title="A place that fits your life." close={() => setFilterTransaction(null)}>
           <p className="muted">Narrow things down to what matters to you.</p>
           <form
             className="form-stack"
@@ -483,13 +501,17 @@ export default function Discover() {
               });
               next.delete('page');
               setParams(next);
-              setFilters(false);
+              setFilterTransaction(null);
             }}
           >
             <div className="form-grid">
               <label>
                 Looking to
-                <select name="transaction" defaultValue={params.get('transaction') || ''}>
+                <select
+                  name="transaction"
+                  value={filterTransaction}
+                  onChange={(e) => setFilterTransaction(e.target.value)}
+                >
                   <option value="">Buy or rent</option>
                   <option value="buy">Buy</option>
                   <option value="rent">Rent</option>
@@ -516,24 +538,31 @@ export default function Discover() {
             </label>
             <div className="form-grid">
               <label>
-                Minimum price (₹)
+                Minimum {filterTransaction === 'rent' ? 'rent (₹/mo)' : 'price (₹)'}
                 <input
                   name="minPrice"
                   type="number"
+                  list="budget-options"
                   min="0"
                   placeholder="No minimum"
                   defaultValue={params.get('minPrice') || ''}
                 />
               </label>
               <label>
-                Maximum price (₹)
+                Maximum {filterTransaction === 'rent' ? 'rent (₹/mo)' : 'price (₹)'}
                 <input
                   name="maxPrice"
                   type="number"
-                  min="0"
+                  min="1"
+                  list="budget-options"
                   placeholder="No maximum"
                   defaultValue={params.get('maxPrice') || ''}
                 />
+                <datalist id="budget-options">
+                  {budgetOptions(filterTransaction).map((value) => (
+                    <option key={value} value={value} label={money(value)} />
+                  ))}
+                </datalist>
               </label>
             </div>
             <label>
@@ -553,7 +582,7 @@ export default function Discover() {
                 className="text-button"
                 onClick={() => {
                   setParams({});
-                  setFilters(false);
+                  setFilterTransaction(null);
                 }}
               >
                 Reset all

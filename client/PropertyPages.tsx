@@ -686,7 +686,7 @@ export function Inquiries({
           <form className="form-stack" onSubmit={sendReply}>
             <label>
               Your reply
-              <textarea name="reply" rows={4} maxLength={2000} defaultValue={reply.reply} />
+              <textarea name="reply" rows={4} maxLength={2000} defaultValue={reply.reply || ''} />
             </label>
             <label>
               Conversation status

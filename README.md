@@ -1,6 +1,6 @@
 # EstateHub
 
-A complete, locally runnable real estate marketplace based on the supplied **EstateHub — A Smart Property Search and Listing Platform** case study. Built with React 19, TypeScript, React Router, Express 5, Zod, and SQLite (`better-sqlite3`).
+An educational real-estate marketplace based on the supplied **EstateHub — A Smart Property Search and Listing Platform** case study. Built with React 19, TypeScript, React Router, Express 5, Zod, and SQLite (`better-sqlite3`).
 
 ## Run locally
 
@@ -12,6 +12,8 @@ npm run dev
 ```
 
 Open **http://localhost:5180**. The application creates `data/estatehub.sqlite`, demo accounts, and 30 fictional properties across 29 Bengaluru neighbourhoods on first launch. Photos and fonts work without external network requests after installation.
+
+On a fresh database, try **Buy a property** with a ₹3,00,000 ceiling to see two plots, or **Rent a property** with a ₹20,000 monthly ceiling to see two apartments. Use **All filters** to enter an exact range. Existing databases keep their listing prices.
 
 ## Try each role
 
@@ -43,20 +45,17 @@ Public registration supports seeker and provider accounts. Administrator privile
 | `npm run build`        | Type-check client/server/tests and compile frontend to `dist/`               |
 | `npm start`            | Serve compiled frontend and API together; run the build first                |
 | `npm run seed`         | Initialise demo data without overwriting edits or restoring deleted listings |
-| `npm test`             | Run isolated API and database tests with Vitest                              |
+| `npm test`             | Test budget filters and re-seeding against a temporary SQLite database       |
 | `npm run lint`         | Check TypeScript/React source with ESLint                                    |
 | `npm run format`       | Format source and documentation with Prettier                                |
 | `npm run format:check` | Check formatting without changes                                             |
-| `npm run check`        | Lint, test, and build                                                        |
-
-The repository's agent instructions require the `rtk` command prefix; for example, `rtk npm test` or `rtk proxy npm run dev`.
+| `npm run check`        | Lint, run tests and build                                                    |
 
 ## Project layout
 
 ```text
 client/                React pages, shared UI, account/store context, styles
 server/                Express routes, security helpers, SQLite schema and seed
-tests/                 API permissions/workflow tests and seed/persistence tests
 public/images/         Bundled illustrative property photography
 docs/                  Requirements mapping, API reference, asset credits
 .github/workflows/     Automated lint/test/build/format checks
